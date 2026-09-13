@@ -1,7 +1,8 @@
-// Server-only Google Places integration (Places API - New, Text Search).
-// The API key never leaves the server.
+// Server-only Google Maps Platform integration through the Lovable connector
+// gateway (Places API New, Text Search). Credentials never leave the server.
 
-const SEARCH_TEXT_URL = "https://places.googleapis.com/v1/places:searchText";
+const SEARCH_TEXT_URL =
+  "https://connector-gateway.lovable.dev/google_maps/places/v1/places:searchText";
 const MAX_PAGES = 3; // Places API returns at most 3 pages of 20 results.
 
 const FIELD_MASK = [
@@ -57,21 +58,27 @@ function normalizeKeyPart(value: string | null | undefined): string {
   return (value ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
-async function searchPage(
-  apiKey: string,
-  textQuery: string,
-  pageToken?: string,
-): Promise<SearchTextResponse> {
+function gatewayHeaders(): Record<string, string> {
+  const lovableKey = process.env["LOVABLE_API_KEY"];
+  const connectionKey = process.env["GOOGLE_MAPS_API_KEY"];
+  if (!lovableKey || !connectionKey) {
+    throw new Error("Google Maps Platform is not connected for this project.");
+  }
+  return {
+    Authorization: `Bearer ${lovableKey}`,
+    "X-Connection-Api-Key": connectionKey,
+    "Content-Type": "application/json",
+    "X-Goog-FieldMask": FIELD_MASK,
+  };
+}
+
+async function searchPage(textQuery: string, pageToken?: string): Promise<SearchTextResponse> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 25000);
   try {
     const res = await fetch(SEARCH_TEXT_URL, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Goog-Api-Key": apiKey,
-        "X-Goog-FieldMask": FIELD_MASK,
-      },
+      headers: gatewayHeaders(),
       body: JSON.stringify(pageToken ? { textQuery, pageToken } : { textQuery }),
       signal: controller.signal,
     });
@@ -104,7 +111,6 @@ async function searchPage(
 export async function fetchBusinesses(
   city: string,
   category: string,
-  apiKey: string,
 ): Promise<{ businesses: RawBusiness[]; rawCount: number }> {
   const queries = [
     `${category} in ${city}`,
@@ -124,7 +130,7 @@ export async function fetchBusinesses(
     for (let page = 0; page < MAX_PAGES; page++) {
       let data: SearchTextResponse;
       try {
-        data = await searchPage(apiKey, textQuery, pageToken);
+        data = await searchPage(textQuery, pageToken);
       } catch (error) {
         firstError ??= error;
         break;

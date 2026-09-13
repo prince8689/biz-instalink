@@ -19,9 +19,8 @@ import type {
 export const searchBusinesses = createServerFn({ method: "POST" })
   .inputValidator((data) => data as SearchConfig)
   .handler(async ({ data }) => {
-    const apiKey = process.env["GOOGLE_PLACES_API_KEY"];
-    if (!apiKey) {
-      throw new Error("Google Places API key is not configured on the server.");
+    if (!process.env["LOVABLE_API_KEY"] || !process.env["GOOGLE_MAPS_API_KEY"]) {
+      throw new Error("Google Maps Platform is not connected for this project.");
     }
 
     const city = data.city?.trim();
@@ -34,7 +33,7 @@ export const searchBusinesses = createServerFn({ method: "POST" })
       throw new Error("Invalid rating range. Use values between 0 and 5 with min <= max.");
     }
 
-    const { businesses, rawCount } = await fetchBusinesses(city, category, apiKey);
+    const { businesses, rawCount } = await fetchBusinesses(city, category);
 
     // STEP 5: strict rating filter — min <= rating <= max, max respected exactly.
     const ratingMatches = businesses.filter(
