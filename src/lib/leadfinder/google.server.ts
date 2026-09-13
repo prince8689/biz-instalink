@@ -58,21 +58,27 @@ function normalizeKeyPart(value: string | null | undefined): string {
   return (value ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
-async function searchPage(
-  apiKey: string,
-  textQuery: string,
-  pageToken?: string,
-): Promise<SearchTextResponse> {
+function gatewayHeaders(): Record<string, string> {
+  const lovableKey = process.env["LOVABLE_API_KEY"];
+  const connectionKey = process.env["GOOGLE_MAPS_API_KEY"];
+  if (!lovableKey || !connectionKey) {
+    throw new Error("Google Maps Platform is not connected for this project.");
+  }
+  return {
+    Authorization: `Bearer ${lovableKey}`,
+    "X-Connection-Api-Key": connectionKey,
+    "Content-Type": "application/json",
+    "X-Goog-FieldMask": FIELD_MASK,
+  };
+}
+
+async function searchPage(textQuery: string, pageToken?: string): Promise<SearchTextResponse> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 25000);
   try {
     const res = await fetch(SEARCH_TEXT_URL, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Goog-Api-Key": apiKey,
-        "X-Goog-FieldMask": FIELD_MASK,
-      },
+      headers: gatewayHeaders(),
       body: JSON.stringify(pageToken ? { textQuery, pageToken } : { textQuery }),
       signal: controller.signal,
     });
