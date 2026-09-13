@@ -1,7 +1,8 @@
-// Server-only Google Places integration (Places API - New, Text Search).
-// The API key never leaves the server.
+// Server-only Google Maps Platform integration through the Lovable connector
+// gateway (Places API New, Text Search). Credentials never leave the server.
 
-const SEARCH_TEXT_URL = "https://places.googleapis.com/v1/places:searchText";
+const SEARCH_TEXT_URL =
+  "https://connector-gateway.lovable.dev/google_maps/places/v1/places:searchText";
 const MAX_PAGES = 3; // Places API returns at most 3 pages of 20 results.
 
 const FIELD_MASK = [
