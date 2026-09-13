@@ -111,7 +111,6 @@ async function searchPage(textQuery: string, pageToken?: string): Promise<Search
 export async function fetchBusinesses(
   city: string,
   category: string,
-  apiKey: string,
 ): Promise<{ businesses: RawBusiness[]; rawCount: number }> {
   const queries = [
     `${category} in ${city}`,
