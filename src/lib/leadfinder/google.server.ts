@@ -130,7 +130,7 @@ export async function fetchBusinesses(
     for (let page = 0; page < MAX_PAGES; page++) {
       let data: SearchTextResponse;
       try {
-        data = await searchPage(apiKey, textQuery, pageToken);
+        data = await searchPage(textQuery, pageToken);
       } catch (error) {
         firstError ??= error;
         break;
