@@ -33,7 +33,7 @@ export const searchBusinesses = createServerFn({ method: "POST" })
       throw new Error("Invalid rating range. Use values between 0 and 5 with min <= max.");
     }
 
-    const { businesses, rawCount } = await fetchBusinesses(city, category, apiKey);
+    const { businesses, rawCount } = await fetchBusinesses(city, category);
 
     // STEP 5: strict rating filter — min <= rating <= max, max respected exactly.
     const ratingMatches = businesses.filter(
